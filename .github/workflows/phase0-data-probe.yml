@@ -1,0 +1,26 @@
+name: phase0-data-probe
+
+on:
+  push:
+    branches: [claude/stock-app-research-z8eiru]
+    paths:
+      - 'phase0/**'
+      - '.github/workflows/phase0-data-probe.yml'
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet yfinance requests
+      - run: python phase0/probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase0-results
+          path: phase0-results.json
